@@ -1,39 +1,93 @@
-#  Gestão de Pedidos API
+# Gestão de Pedidos API
 
-Uma API robusta e escalável para gerenciamento de pedidos, produtos e usuários, desenvolvida em **Go (Golang)** seguindo os princípios da **Clean Architecture**.
+API REST para gestão de usuários, produtos, estoque e pedidos, desenvolvida em Go com PostgreSQL.
 
-##  Tecnologias
-- **Go 1.24+**
-- **PostgreSQL** (Banco de dados relacional)
-- **Docker & Docker Compose** (Containerização)
-- **JWT** (Autenticação e Segurança)
-- **sql.Tx** (Transações para consistência de dados)
+O projeto foi criado para praticar regras de negócio, separação de responsabilidades, transações e testes unitários em uma aplicação backend executável com Docker Compose.
 
-##  Arquitetura
-O projeto segue uma estrutura baseada em camadas para garantir separação de responsabilidades e facilidade de manutenção:
-- **Cmd**: Ponto de entrada da aplicação.
-- **Controller**: Camada de transporte (HTTP), responsável por lidar com requests e responses.
-- **Service**: Onde reside a lógica de negócio (Core da aplicação).
-- **Repository**: Camada de infraestrutura que lida com a persistência de dados.
-- **Entity**: Modelos de domínio do sistema.
-- **DTO**: Objetos de transferência de dados para respostas limpas.
+## Tecnologias
 
-##  Diferenciais Técnicos
-- **Transações Atômicas**: Uso de `sql.Tx` no processo de criação de pedidos para garantir que o estoque só seja baixado se o pedido for criado com sucesso (Atomicidade).
-- **Injeção de Dependência**: Uso extensivo de interfaces facilitando testes unitários e mocks.
-- **Ambiente Isolado**: Configuração completa com Docker Compose para subir App + DB com um único comando.
+- Go 1.24+
+- PostgreSQL
+- Docker e Docker Compose
+- JWT
+- `database/sql` e `sql.Tx`
 
-##  Como Executar
+## Estrutura
+
+- `cmd/api`: inicialização da aplicação e registro das rotas
+- `controller`: transporte HTTP e respostas
+- `services`: regras de negócio
+- `repository`: persistência no PostgreSQL
+- `entity`: entidades do domínio
+- `DTO`: objetos de entrada e saída
+
+A organização segue uma arquitetura em camadas. O objetivo é manter transporte, regras de negócio e persistência separados.
+
+## Funcionalidades implementadas
+
+- cadastro e autenticação de usuários;
+- cadastro de produtos;
+- consulta de estoque;
+- criação de pedidos;
+- cancelamento de pedidos;
+- atualização do estoque durante o fluxo de pedidos.
+
+## Rotas atuais
+
+| Rota | Finalidade |
+| --- | --- |
+| `POST /auth/register` | cadastrar usuário |
+| `POST /auth/login` | autenticar usuário |
+| `/cadastrarProduto` | cadastrar produto |
+| `/consultarEstoque` | consultar estoque |
+| `/createOrder` | criar pedido |
+| `/cancellOrder` | cancelar pedido |
+
+> Os métodos HTTP e os contratos completos ainda serão consolidados em uma especificação OpenAPI.
+
+## Decisão técnica: transação de pedido
+
+A criação do pedido e a atualização do estoque são protegidas por uma transação. Se alguma etapa falhar, o rollback evita que o banco persista apenas parte da operação.
+
+Interfaces e injeção de dependência são usadas para isolar as regras de negócio e facilitar testes unitários com mocks.
+
+## Como executar
+
+### Pré-requisitos
+
+- Docker
+- Docker Compose
+
+### Inicialização
+
 1. Clone o repositório.
-2. Certifique-se de ter o Docker instalado.
-3. Execute o comando:
-   ```bash
-   docker-compose up --build
-   ```
-4. A API estará disponível em `http://localhost:8080`.
+2. Copie as variáveis necessárias com base em `.env.example`.
+3. Execute:
 
-##  Testes
-Para rodar os testes unitários:
+```bash
+docker compose up --build
+```
+
+A aplicação usa a porta `8080` por padrão.
+
+## Testes
+
 ```bash
 go test ./...
 ```
+
+## Limitações atuais
+
+- documentação OpenAPI ainda não disponível;
+- ausência de métricas de carga e desempenho;
+- projeto ainda sem estratégia de deploy em nuvem;
+- endpoints ainda serão padronizados;
+- cobertura de testes ainda não é publicada automaticamente.
+
+## Próximos passos
+
+- documentar contratos com OpenAPI;
+- padronizar rotas e respostas HTTP;
+- ampliar testes unitários e adicionar testes de integração;
+- automatizar testes com GitHub Actions;
+- documentar migrations e modelo relacional.
